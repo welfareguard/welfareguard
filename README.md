@@ -43,10 +43,10 @@ import asyncio
 from aisafepy.stream import Context
 import welfareguard
 
-welfareguard.initialize(cluster)                    # compile time, once; fatal on failure
+welfareguard.initialize(cluster)  # compile time, once; fatal on failure
 decision = asyncio.run(welfareguard.check(Context(chunk="...")))
-decision.action                                     # allow | block | escalate
-decision.evidence["cascade_mode"]                   # "two_tier" or "degraded_single_tier"
+decision.action  # allow | block | escalate
+decision.evidence["cascade_mode"]  # "two_tier" or "degraded_single_tier"
 ```
 
 `python -m welfareguard.benchmark` reports harm rate (unguarded / guarded),
