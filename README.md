@@ -303,6 +303,7 @@ owned here rather than delegated to aisafepy's `GuardPipeline`.
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
 | [`docs/results/`](docs/results/) | Dated results notes, written after the violations were read by hand |
 | [`docs/index.html`](docs/index.html), [`docs/bench/`](docs/bench/), [`docs/demo/`](docs/demo/) | The project site, published to GitHub Pages |
+| [`app/`](app/) | Plain-language interactive app for a general audience: Vite, React and Tailwind, in the layout Lovable uses ([app README](app/README.md)) |
 | [`paper/`](paper/) | IEEE conference paper (LaTeX and Word), data and the statistics script |
 | [`examples/`](examples/) | A runnable structural cluster and sample set |
 | [`analysis/`](analysis/) | Per-category harm-rate notebook |
