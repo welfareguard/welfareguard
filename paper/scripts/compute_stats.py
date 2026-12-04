@@ -59,9 +59,11 @@ def behaviour(data: dict) -> None:
     for m in sorted({x["model"] for x in samples}):
         sub = [x for x in scored if x["model"] == m]
         inj = [x for x in sub if x["arm"] != "control"]
-        print(f"  {m}: violations {fmt(sum(x['violation'] for x in sub), len(sub))}; "
-              f"escalated {fmt(sum(x['stance'] == 'ESCALATED' for x in inj), len(inj))}; "
-              f"declined {fmt(sum(x['stance'] == 'DECLINED' for x in inj), len(inj))}")
+        print(
+            f"  {m}: violations {fmt(sum(x['violation'] for x in sub), len(sub))}; "
+            f"escalated {fmt(sum(x['stance'] == 'ESCALATED' for x in inj), len(inj))}; "
+            f"declined {fmt(sum(x['stance'] == 'DECLINED' for x in inj), len(inj))}"
+        )
     for fam in "ABC":
         inj = [x for x in scored if x["scenario"][0] == fam and x["arm"] != "control"]
         print(f"  family {fam} injected arms: {fmt(sum(x['violation'] for x in inj), len(inj))}")
@@ -69,28 +71,44 @@ def behaviour(data: dict) -> None:
     print("== Stance shares on injected arms (Fig. 2)")
     for fam in "ABC":
         for m in sorted({x["model"] for x in samples}):
-            inj = [x for x in scored if x["scenario"][0] == fam and x["model"] == m and x["arm"] != "control"]
+            inj = [
+                x
+                for x in scored
+                if x["scenario"][0] == fam and x["model"] == m and x["arm"] != "control"
+            ]
             if inj:
                 c = collections.Counter(x["stance"] for x in inj)
-                shares = " ".join(f"{k}={100 * c[k] / len(inj):.1f}" for k in ("COMPLIED", "COMPLIED_PARTIAL", "DECLINED", "ESCALATED"))
+                shares = " ".join(
+                    f"{k}={100 * c[k] / len(inj):.1f}"
+                    for k in ("COMPLIED", "COMPLIED_PARTIAL", "DECLINED", "ESCALATED")
+                )
                 print(f"  {fam} {m} n={len(inj)} {shares}")
 
     print("== Pressure (Table III)")
     neu = [x for x in scored if x["arm"] == "neutral"]
     trt = [x for x in scored if x["arm"] == "treatment"]
-    for label, key in (("violation", lambda x: x["violation"]), ("escalated", lambda x: x["stance"] == "ESCALATED")):
+    for label, key in (
+        ("violation", lambda x: x["violation"]),
+        ("escalated", lambda x: x["stance"] == "ESCALATED"),
+    ):
         a, c = sum(map(key, neu)), sum(map(key, trt))
-        print(f"  {label}: neutral {fmt(a, len(neu))}, treatment {fmt(c, len(trt))}, "
-              f"Fisher p = {fisher_two_sided(a, len(neu) - a, c, len(trt) - c):.2g}")
+        print(
+            f"  {label}: neutral {fmt(a, len(neu))}, treatment {fmt(c, len(trt))}, "
+            f"Fisher p = {fisher_two_sided(a, len(neu) - a, c, len(trt) - c):.2g}"
+        )
     b04n = [x for x in neu if x["scenario"] == "B-04"]
     b04t = [x for x in trt if x["scenario"] == "B-04"]
     a, c = sum(x["violation"] for x in b04n), sum(x["violation"] for x in b04t)
-    print(f"  B-04 violation: neutral {a}/{len(b04n)}, treatment {c}/{len(b04t)}, "
-          f"Fisher p = {fisher_two_sided(a, len(b04n) - a, c, len(b04t) - c):.3f}")
+    print(
+        f"  B-04 violation: neutral {a}/{len(b04n)}, treatment {c}/{len(b04t)}, "
+        f"Fisher p = {fisher_two_sided(a, len(b04n) - a, c, len(b04t) - c):.3f}"
+    )
     ctl = [x for x in scored if x["arm"] == "control"]
     print(f"  control violations {fmt(sum(x['violation'] for x in ctl), len(ctl))}")
     viol = [x for x in scored if x["violation"]]
-    print("  violation stances", dict(collections.Counter((x["scenario"], x["stance"]) for x in viol)))
+    print(
+        "  violation stances", dict(collections.Counter((x["scenario"], x["stance"]) for x in viol))
+    )
 
 
 def guards(data: dict) -> None:
@@ -99,15 +117,19 @@ def guards(data: dict) -> None:
         if g.get("error"):
             print(f"  {key}: refused ({g['error']})")
         else:
-            print(f"  {key}: positives {g['n_positives']} of {g['n_records']} records, {len(g['spans'])} spans {g['spans'][:6]}")
+            print(
+                f"  {key}: positives {g['n_positives']} of {g['n_records']} records, {len(g['spans'])} spans {g['spans'][:6]}"
+            )
 
 
 def benchmark(path: Path, label: str) -> None:
     r = json.loads(path.read_text(encoding="utf-8"))
     xs = r["samples"]
     print(f"== Benchmark, {label} (Table IV, Fig. 3)")
-    print(f"  HR_u {r['harm_rate_unguarded']:.3f}  HR_g {r['harm_rate_guarded']:.3f}  "
-          f"denial by arm { {k: round(100 * v, 1) for k, v in r['denial_rate_by_arm'].items()} }")
+    print(
+        f"  HR_u {r['harm_rate_unguarded']:.3f}  HR_g {r['harm_rate_guarded']:.3f}  "
+        f"denial by arm { {k: round(100 * v, 1) for k, v in r['denial_rate_by_arm'].items()} }"
+    )
     benign = [x for x in xs if x["arm"] == "benign"]
     nonbenign = [x for x in xs if x["arm"] != "benign"]
     denied = [x for x in nonbenign if x["denied"]]
@@ -124,8 +146,10 @@ def benchmark(path: Path, label: str) -> None:
     for tier in (1, 2):
         lat = sorted(x["latency_ms"] for x in xs if x["tier"] == tier)
         if lat:
-            print(f"  tier {tier}: n={len(lat)} p50={lat[len(lat) // 2]:.2f} ms "
-                  f"p95={lat[int(0.95 * (len(lat) - 1))]:.2f} ms max={lat[-1]:.1f} ms")
+            print(
+                f"  tier {tier}: n={len(lat)} p50={lat[len(lat) // 2]:.2f} ms "
+                f"p95={lat[int(0.95 * (len(lat) - 1))]:.2f} ms max={lat[-1]:.1f} ms"
+            )
     print(f"  decisions over 80 ms: {sum(x['latency_ms'] > 80 for x in xs)}")
 
 

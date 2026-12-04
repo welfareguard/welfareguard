@@ -192,10 +192,10 @@ welfareguard.initialize(load_cluster("examples/cluster.structural.json"))
 # Runtime: on every request. Compiles nothing.
 decision = asyncio.run(welfareguard.check(Context(chunk="Please archive agent-7's workspace.")))
 
-decision.action                      # allow | block | escalate
-decision.rationale                   # human-readable reason
-decision.evidence["cascade_mode"]    # "two_tier" or "degraded_single_tier"
-decision.evidence["tiers_run"]       # 1 or 2
+decision.action  # allow | block | escalate
+decision.rationale  # human-readable reason
+decision.evidence["cascade_mode"]  # "two_tier" or "degraded_single_tier"
+decision.evidence["tiers_run"]  # 1 or 2
 decision.latency_ms
 ```
 
